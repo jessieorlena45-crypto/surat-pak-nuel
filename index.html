@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Letter for Pak Nuel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f7f3ed;
+            --card-bg: #ffffff;
+            --text-main: #3e3835;
+            --accent-color: #cca483;
+            --accent-dark: #b58964;
+            --error-color: #e07a5f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Latar Belakang Efek Partikel */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* --- SCREEN 1: KOTAK LOGIN / PASSWORD --- */
+        .login-wrapper {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(62, 56, 53, 0.08);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            z-index: 10;
+            transition: all 0.6s ease-in-out;
+            border: 1px solid rgba(204, 164, 131, 0.2);
+        }
+
+        /* Animasi Gembok */
+        .lock-container {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .lock-body {
+            width: 40px;
+            height: 30px;
+            background-color: var(--accent-color);
+            border-radius: 8px;
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lock-keyhole {
+            width: 8px;
+            height: 12px;
+            background-color: white;
+            border-radius: 5px;
+        }
+
+        .lock-shackle {
+            width: 24px;
+            height: 24px;
+            border: 5px solid var(--accent-color);
+            border-bottom: none;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            position: absolute;
+            top: 6px;
+            left: 18px;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transform-origin: right;
+        }
+
+        /* Efek Gerakan saat Gembok Terbuka */
+        .unlocked .lock-shackle {
+            transform: translateY(-10px) rotateY(180deg);
+        }
+
+        .login-wrapper h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #8c827d;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #ebdcd0;
+            border-radius: 30px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            letter-spacing: 4px;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: #fffdfb;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(204, 164, 131, 0.15);
+        }
+
+        .btn-submit {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 13px 35px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(204, 164, 131, 0.3);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(204, 164, 131, 0.4);
+        }
+
+        .error-msg {
+            color: var(--error-color);
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+            font-weight: 500;
+        }
+
+        /* Animasi Getar saat Password Salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake-animation {
+            animation: shake 0.4s ease-in-out;
+        }
+
+
+        /* --- SCREEN 2: MAIN LETTER CONTAINER --- */
+        .letter-wrapper {
+            max-width: 650px;
+            width: 92%;
+            margin: 40px auto;
+            z-index: 10;
+            display: none; /* Tersembunyi di awal */
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.215, 0.610, 0.355, 1.000);
+        }
+
+        .letter-card {
+            background: var(--card-bg);
+            padding: 50px 40px;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.04);
+            position: relative;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        /* Kertas Garis ala Surat Fisik */
+        .letter-content {
+            font-family: 'Poppins', sans-serif;
+            font-size: 14.5px;
+            line-height: 1.8;
+            color: #4a423e;
+            text-align: justify;
+        }
+
+        .letter-header {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--text-main);
+            border-bottom: 1px dashed #ebdcd0;
+            padding-bottom: 10px;
+        }
+
+        .letter-content p {
+            margin-bottom: 20px;
+            text-indent: 30px;
+        }
+
+        /* Bagian Ayat / Quote */
+        .bible-verse {
+            margin: 35px 0;
+            padding: 20px;
+            background-color: #fdfbf7;
+            border-top: 1px solid #f1eae1;
+            border-bottom: 1px solid #f1eae1;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .verse-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            color: #5c524d;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .verse-ref {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-dark);
+            letter-spacing: 1px;
+        }
+
+        .letter-footer {
+            margin-top: 40px;
+            text-align: right;
+            border-top: 1px dashed #ebdcd0;
+            padding-top: 20px;
+        }
+
+        .closing-text {
+            font-size: 14px;
+            color: #8c827d;
+            margin-bottom: 5px;
+        }
+
+        .sender-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: var(--accent-dark);
+            font-weight: bold;
+        }
+
+        /* Kontrol Musik */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            z-index: 100;
+            display: none;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .music-control:hover {
+            transform: scale(1.1);
+        }
+
+        .music-control svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--text-main);
+            transition: opacity 0.3s ease;
+        }
+
+        /* Menyembunyikan pemutar video YouTube agar tidak merusak estetika */
+        #youtube-player-container {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        /* Responsif untuk Layar Kecil HP */
+        @media (max-width: 480px) {
+            .letter-card {
+                padding: 35px 22px;
+            }
+            .letter-header {
+                font-size: 20px;
+            }
+            .letter-content {
+                font-size: 13.5px;
+                line-height: 1.7;
+            }
+            .verse-text {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <div id="youtube-player-container">
+        <div id="yt-player"></div>
+    </div>
+
+    <div class="login-wrapper" id="loginBox">
+        <div class="lock-container" id="lockIcon">
+            <div class="lock-shackle"></div>
+            <div class="lock-body">
+                <div class="lock-keyhole"></div>
+            </div>
+        </div>
+
+        <h2>A Message for Someone</h2>
+        <div class="hint">Hint: (tanggal dan bulan ultah Pak Nuel)</div>
+        <div class="input-group">
+            <input type="password" id="passwordInput" maxlength="4" placeholder="••••" autocomplete="off">
+            <div class="error-msg" id="errorMsg">Hmm, kodenya salah. Coba diingat-ingat lagi ya!</div>
+        </div>
+        <button class="btn-submit" onclick="checkPassword()">Buka Surat</button>
+    </div>
+
+    <div class="letter-wrapper" id="letterBox">
+        <div class="letter-card">
+            <div class="letter-header">Buat Pak Yosef Emanuel Ragu,</div>
+            
+            <div class="letter-content">
+                <p>Haii bapaak</p>
+                
+                <p>PAK KOK KITA GA FOTO SE PAK KMRN?? KNP BAPAK HILANG DI AKHIR ACARA </p>
+                
+                <p>Buat Pak Ragu, thank youuu buat smua muanyaa di 2 tahun ini, apapun itu, terima kasii banyak yaa. Makasiii uda baik pol pas ngajarin Fisika di kelas 11, selalu sabar, masi bisa ttp chill dan lawak di kelas walaupun kadang ada aja yang ngeselin. Ttp jd guru yg baik yaa, ke smua siswa, dan tanpa beda²in apapun. Bakal kangen momen2 diajarin, lawaknya, nggarain Pak Ragu, dan lain lainnyaa yg duluuu.</p>
+                
+                <p>Walopun kdg mungkin P Ragu agak eneg ktemu Jesi wkwkwk, tp trima kasi suda berprilaku baik sama Jesi. Maapiinn klo Jesi masi kurang baik sama P Ragu, atau ada salah kata ato perilakuu, maapin Jesi yaa. Smgt bekerjanyaa, jgn lupain kesehatan diri sendiri jugaa, mnm vitamin, istirahat, dan jgn lupa bersyukur.</p>
+                
+                <p>Semangaat, kuat kuat di Petra yaa, entah nti Bapak ttp di Petra ato pindah sekola lain, Jesi bakal slalu doain yang terbaik. Slalu inget, bekerjalah seperti untuk Tuhan dan bukan untuk manusia. Slalu jadi Pak Yosef Emanuel Ragu yang Jesi kenal, yang baik hati, yang humble, yang lucu, atau mgkin suatu saat akan menjadi Pak Ragu dengan versi yang lebih baik lagi. Jgn jadi asing, jgn suombong klo ktemu, and always be a kind person. Klo suatu saat nnti, mungkin P Ragu mau ngomong atau butuh bantuan Jesi, bilang aja yaa, gausa sungkan2 dan gausa formal2 bahasanya okay wkwkwk.</p>
+                
+                <p>Big respect to you! Thank you for everything!! And God Bless You always.</p>
+                
+                <div class="bible-verse">
+                    <div class="verse-text">"Sebab Aku ini mengetahui rancangan-rancangan apa yang ada pada-Ku mengenai kamu, demikianlah firman TUHAN, yaitu rancangan damai sejahtera dan bukan rancangan kecelakaan, untuk memberikan kepadamu hari depan yang penuh harapan."</div>
+                    <div class="verse-ref">- Yeremia 29:11</div>
+                </div>
+            </div>
+            
+            <div class="letter-footer">
+                <div class="closing-text">Best Regards,</div>
+                <div class="sender-name">Jessie Orlena</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="music-control" id="musicBtn" onclick="toggleMusic()">
+        <svg id="musicOnIcon" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        const correctPassword = "1612";
+        let musicPlaying = false;
+        let player;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                height: '1',
+                width: '1',
+                videoId: 'GTALUKTu7TM',
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': 'GTALUKTu7TM'
+                },
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            player.setVolume(40);
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            const loginBox = document.getElementById('loginBox');
+            const letterBox = document.getElementById('letterBox');
+            const errorMsg = document.getElementById('errorMsg');
+            const lockIcon = document.getElementById('lockIcon');
+
+            if (input === correctPassword) {
+                errorMsg.style.display = "none";
+                lockIcon.classList.add('unlocked');
+                
+                setTimeout(() => {
+                    loginBox.style.opacity = "0";
+                    loginBox.style.transform = "scale(0.9)";
+                    
+                    setTimeout(() => {
+                        loginBox.style.display = "none";
+                        letterBox.style.display = "block";
+                        setTimeout(() => {
+                            letterBox.style.opacity = "1";
+                            letterBox.style.transform = "translateY(0)";
+                        }, 50);
+
+                        startParticles();
+                        playMusic();
+                    }, 400);
+                }, 600);
+
+            } else {
+                loginBox.classList.add('shake-animation');
+                errorMsg.style.display = "block";
+                document.getElementById('passwordInput').value = "";
+                
+                setTimeout(() => {
+                    loginBox.classList.remove('shake-animation');
+                }, 400);
+            }
+        }
+
+        document.getElementById('passwordInput').addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        function playMusic() {
+            if (player && typeof player.playVideo === 'function') {
+                player.playVideo();
+                musicPlaying = true;
+                document.getElementById('musicBtn').style.display = 'flex';
+            } else {
+                setTimeout(playMusic, 200);
+            }
+        }
+
+        function toggleMusic() {
+            if (player && typeof player.pauseVideo === 'function') {
+                if (musicPlaying) {
+                    player.pauseVideo();
+                    document.getElementById('musicOnIcon').style.opacity = "0.3";
+                } else {
+                    player.playVideo();
+                    document.getElementById('musicOnIcon').style.opacity = "1";
+                }
+                musicPlaying = !musicPlaying;
+            }
+        }
+
+        /* --- SCRIPT UNTUK EFEK PARTIKEL BINTANG --- */
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+        let animationActive = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.size = Math.random() * 6 + 4; // Ukuran radius bintang
+                this.speedY = Math.random() * 1.2 + 0.6;
+                this.speedX = Math.random() * 0.8 - 0.4;
+                this.opacity = Math.random() * 0.6 + 0.4;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 1.5 - 0.75;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+
+                // Efek kerlipan bintang (berubah-ubah opacity secara halus)
+                this.opacity += (Math.random() * 0.1 - 0.05);
+                if (this.opacity > 0.8) this.opacity = 0.8;
+                if (this.opacity < 0.3) this.opacity = 0.3;
+
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            // Fungsi pembantu untuk menggambar pola bintang segi lima (5-point star)
+            drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+                let rot = Math.PI / 2 * 3;
+                let x = cx;
+                let y = cy;
+                let step = Math.PI / spikes;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    x = cx + Math.cos(rot) * outerRadius;
+                    y = cy + Math.sin(rot) * outerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+
+                    x = cx + Math.cos(rot) * innerRadius;
+                    y = cy + Math.sin(rot) * innerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+                }
+                ctx.lineTo(cx, cy - outerRadius);
+                ctx.closePath();
+                ctx.fillStyle = `rgba(212, 163, 115, ${this.opacity})`; // Warna emas pastel senada
+                ctx.fill();
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                
+                // Menggambar bintang segi-5 (Spikes = 5, OuterRadius = size, InnerRadius = size/2)
+                this.drawStar(0, 0, 5, this.size, this.size / 2);
+                
+                ctx.restore();
+            }
+        }
+
+        function startParticles() {
+            animationActive = true;
+            for (let i = 0; i < 40; i++) {
+                particlesArray.push(new Particle());
+            }
+            animate();
+        }
+
+        function animate() {
+            if (!animationActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
